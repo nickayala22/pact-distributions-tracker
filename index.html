@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Distribution Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #f4f1f9;
+  --surface:      #ffffff;
+  --surface2:     #ede8f5;
+  --border:       #d9d0ea;
+  --border-bright:#b8a8d8;
+  --plum:         #7c5cbf;
+  --plum-light:   #9b7fd4;
+  --plum-dim:     rgba(124, 92, 191, 0.10);
+  --plum-soft:    #e8e0f5;
+  --lavender:     #c9b8e8;
+  --rose:         #c97a94;
+  --rose-dim:     rgba(201, 122, 148, 0.1);
+  --text:         #2d2438;
+  --text-muted:   #8a7e98;
+  --text-mid:     #5e5070;
+  --green:        #3a9e72;
+  --green-dim:    rgba(58, 158, 114, 0.1);
+  --red:          #c0534a;
+  --red-dim:      rgba(192, 83, 74, 0.1);
+  --amber:        #b07a2a;
+  --amber-dim:    rgba(176, 122, 42, 0.1);
+  --shadow:       0 1px 4px rgba(45,36,56,0.07), 0 4px 16px rgba(124,92,191,0.06);
+  --shadow-hover: 0 2px 8px rgba(124,92,191,0.12), 0 8px 24px rgba(124,92,191,0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #7c5cbf 0%, #b89ee0 50%, #c97a94 100%);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 43px 32px 80px;
+}
+
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.header-left h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+
+.header-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Sync status */
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.sync-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.sync-dot.saving  { background: var(--amber); animation: none; }
+.sync-dot.error   { background: var(--red);   animation: none; }
+.sync-dot.loading { background: var(--plum);  animation: none; }
+
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(58,158,114,0.4); }
+  50%      { opacity:.7; box-shadow: 0 0 0 4px rgba(58,158,114,0); }
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+/* COUNTDOWN */
+.countdown-block {
+  background: linear-gradient(135deg, #7c5cbf 0%, #9b7fd4 100%);
+  border-radius: 12px;
+  padding: 28px 28px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.countdown-block::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  pointer-events: none;
+}
+
+.countdown-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 18px;
+}
+
+.countdown-numbers {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.countdown-stat .value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.countdown-stat .value.green-val { color: #7effc4; }
+.countdown-stat .stat-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.progress-bar-wrap {
+  height: 5px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: #7effc4;
+  border-radius: 3px;
+  transition: width 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.progress-pct {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 8px;
+  text-align: right;
+  letter-spacing: 0.05em;
+}
+
+/* KPI GRID */
+.kpi-grid {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 20px 16px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s, transform 0.2s;
+  animation: fadeUp 0.3s ease both;
+}
+.kpi:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.kpi:nth-child(1) { animation-delay: 0.04s; }
+.kpi:nth-child(2) { animation-delay: 0.08s; }
+.kpi:nth-child(3) { animation-delay: 0.12s; }
+
+.kpi-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+.kpi-value.plum  { color: var(--plum); }
+.kpi-value.green { color: var(--green); }
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(180deg, var(--plum) 0%, var(--lavender) 100%);
+  border-radius: 12px 0 0 12px;
+  opacity: 0.5;
+}
+
+.card-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ADD FORM */
+.add-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.add-form-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr 130px 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.field label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px var(--plum-dim);
+}
+.field select option { background: #fff; }
+.field textarea { resize: none; height: 40px; line-height: 1.4; }
+
+.btn-add {
+  background: linear-gradient(135deg, #7c5cbf 0%, #9b7fd4 100%);
+  color: #fff;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 9px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow);
+  height: 40px;
+}
+.btn-add:hover { opacity: 0.88; box-shadow: var(--shadow-hover); }
+
+/* FILTER BAR */
+.filter-bar {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.btn-filter {
+  background: var(--surface);
+  color: var(--plum);
+  border: 1px solid var(--border-bright);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  height: 38px;
+}
+.btn-filter:hover { background: var(--plum-soft); border-color: var(--plum); }
+
+.btn-clear {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  height: 38px;
+}
+.btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+.filter-active-badge {
+  display: none;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--plum-dim);
+  color: var(--plum);
+  border: 1px solid var(--lavender);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.filter-summary {
+  display: none;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  padding: 10px 16px;
+  background: var(--plum-dim);
+  border: 1px solid var(--lavender);
+  border-radius: 8px;
+}
+.filter-summary span { color: var(--plum); font-weight: 600; }
+
+/* LOG TABLE */
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table thead tr { border-bottom: 1px solid var(--border); }
+
+.log-table th {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+.log-table th:hover { color: var(--plum); }
+.log-table th.right { text-align: right; }
+
+.log-table td {
+  font-size: 12px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-mid);
+  vertical-align: middle;
+}
+.log-table td.right { text-align: right; }
+.log-table tr:last-child td { border-bottom: none; }
+.log-table tr:hover td { color: var(--text); background: var(--surface2); }
+
+.log-table .totals-row td {
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+  padding-top: 14px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  background: none !important;
+}
+.log-table .totals-row td.amount-total {
+  color: var(--plum);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  text-align: right;
+}
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.badge-green  { background: var(--green-dim);  color: var(--green); }
+.badge-plum   { background: var(--plum-dim);   color: var(--plum); }
+.badge-amber  { background: var(--amber-dim);  color: var(--amber); }
+
+/* ACTION BUTTONS */
+.action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: all 0.15s;
+  line-height: 1;
+}
+.edit-btn   { color: var(--plum-light); }
+.edit-btn:hover { background: var(--plum-dim); color: var(--plum); }
+.delete-btn { color: var(--border-bright); }
+.delete-btn:hover { background: var(--red-dim); color: var(--red); }
+
+/* NOTES TEXT */
+.note-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* EDIT MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(45,36,56,0.45);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 8px 40px rgba(45,36,56,0.18), 0 2px 8px rgba(124,92,191,0.1);
+  animation: fadeUp 0.2s ease both;
+}
+
+.modal h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.modal-grid .field.full { grid-column: span 2; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-save {
+  background: linear-gradient(135deg, #7c5cbf 0%, #9b7fd4 100%);
+  color: #fff;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-save:hover { opacity: 0.88; }
+
+.btn-cancel {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 9px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-cancel:hover { border-color: var(--red); color: var(--red); }
+
+/* QUICK SPLIT BUTTON */
+.btn-quicksplit {
+  background: linear-gradient(135deg, #3a9e72 0%, #5cbf8a 100%);
+  color: #fff;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 9px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow);
+}
+.btn-quicksplit:hover { opacity: 0.88; box-shadow: var(--shadow-hover); }
+
+/* QUICK SPLIT PREVIEW */
+.qs-preview {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 16px 0 4px;
+}
+
+.qs-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.qs-preview-row:last-child { border-bottom: none; }
+
+.qs-partner { font-weight: 500; color: var(--text); }
+.qs-type    { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.qs-amount  {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--plum);
+}
+
+.qs-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: var(--plum-dim);
+  border-top: 1px solid var(--lavender);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.qs-total-amt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--plum);
+  font-weight: 400;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* LOADING OVERLAY */
+.loading-overlay {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--plum);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@media (max-width: 768px) {
+  .wrap { padding: 40px 16px 60px; }
+  .add-form-grid { grid-template-columns: 1fr 1fr; }
+  .filter-bar { grid-template-columns: 1fr 1fr; }
+  .kpi-grid { grid-template-columns: 1fr !important; }
+  .btn-add { grid-column: span 2; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .modal-grid .field.full { grid-column: span 1; }
+}
+
+/* ── LOGIN GATE ── */
+.login-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.login-gate.visible { display: flex; }
+
+.login-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: var(--shadow-hover);
+  text-align: center;
+  animation: fadeUp 0.3s ease both;
+}
+
+.login-box .login-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.login-box .login-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.login-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+.login-badge.view-badge  { background: var(--green-dim);  color: var(--green); border: 1px solid rgba(58,158,114,0.25); }
+.login-badge.admin-badge { background: var(--plum-dim);   color: var(--plum);  border: 1px solid var(--lavender); }
+
+.login-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  outline: none;
+  text-align: center;
+  letter-spacing: 0.15em;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  margin-bottom: 14px;
+}
+.login-input:focus {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px var(--plum-dim);
+}
+.login-input.error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-dim);
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60%  { transform: translateX(-6px); }
+  40%,80%  { transform: translateX(6px); }
+}
+
+.btn-login {
+  width: 100%;
+  background: linear-gradient(135deg, #7c5cbf 0%, #9b7fd4 100%);
+  color: #fff;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  margin-bottom: 16px;
+}
+.btn-login:hover { opacity: 0.88; }
+
+.login-switch {
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+}
+.login-switch:hover { color: var(--plum); }
+
+.login-error {
+  font-size: 11px;
+  color: var(--red);
+  margin-top: -8px;
+  margin-bottom: 12px;
+  min-height: 16px;
+}
+
+/* Admin mode indicator in header */
+.admin-badge-header {
+  display: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--plum-dim);
+  color: var(--plum);
+  border: 1px solid var(--lavender);
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.view-badge-header {
+  display: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid rgba(58,158,114,0.25);
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.btn-logout {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-logout:hover { color: var(--red); border-color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN GATE ── -->
+<div class="login-gate visible" id="login-gate">
+  <div class="login-box">
+    <div class="login-title">Distribution Tracker</div>
+    <div class="login-sub">Partner Distributions &nbsp;·&nbsp; Catherine Repayment</div>
+
+    <div id="login-badge-admin" class="login-badge admin-badge" style="display:none;">Admin Access</div>
+
+    <input
+      class="login-input"
+      type="password"
+      id="login-password"
+      placeholder="Enter password"
+      onkeydown="if(event.key==='Enter')attemptLogin()"
+      autocomplete="off"
+    >
+    <div class="login-error" id="login-error"></div>
+
+    <button class="btn-login" onclick="attemptLogin()">Enter</button>
+    <button class="login-switch" id="login-switch-btn" onclick="toggleLoginMode()">
+      Admin? Switch to admin login
+    </button>
+  </div>
+</div>
+<div class="wrap">
+
+  <header>
+    <div class="header-left">
+      <h1>
+        Distribution Tracker
+        <span class="admin-badge-header" id="header-admin-badge">Admin</span>
+        <span class="view-badge-header"  id="header-view-badge">View Only</span>
+      </h1>
+      <div class="header-sub">Partner Distributions &nbsp;·&nbsp; Catherine Repayment Ledger</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div class="sync-row">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-status">Loading...</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Catherine Countdown -->
+  <div class="countdown-block">
+    <div class="countdown-label">Catherine Repayment &mdash; $120,000 Fixed Total</div>
+    <div class="countdown-numbers">
+      <div class="countdown-stat">
+        <div class="value" id="remaining-amount">$120,000</div>
+        <div class="stat-label">remaining</div>
+      </div>
+      <div class="countdown-stat">
+        <div class="value green-val" id="paid-amount">$0</div>
+        <div class="stat-label">paid to date</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-pct" id="progress-pct">0% repaid</div>
+  </div>
+
+  <!-- All-Time Totals -->
+  <div class="section-label">All-Time Totals Per Partner</div>
+  <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="kpi">
+      <div class="kpi-label">Catherine</div>
+      <div class="kpi-value plum" id="total-catherine">$0.00</div>
+      <div class="kpi-sub" id="sub-catherine">incl. $0.00 repayment</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Alex</div>
+      <div class="kpi-value green" id="total-alex">$0.00</div>
+      <div class="kpi-sub">total received</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Nick</div>
+      <div class="kpi-value" id="total-nick">$0.00</div>
+      <div class="kpi-sub">total received</div>
+    </div>
+  </div>
+
+  <!-- Add Distribution -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <div class="section-label" style="margin-bottom:0;">Log a Distribution</div>
+    <button class="btn-quicksplit" onclick="openQuickSplit()">⚡ Quick Split</button>
+  </div>
+  <div class="add-form">
+    <div class="add-form-grid">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="input-date">
+      </div>
+      <div class="field">
+        <label>Partner</label>
+        <select id="input-partner">
+          <option value="catherine-equal">Catherine (equal share)</option>
+          <option value="catherine-repayment">Catherine (repayment)</option>
+          <option value="alex">Alex</option>
+          <option value="nick">Nick</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Amount ($)</label>
+        <input type="number" id="input-amount" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="input-notes" placeholder="e.g. March distribution, Round 1..."></textarea>
+      </div>
+      <button class="btn-add" onclick="addDistribution()">+ Log Entry</button>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-title">
+      <span>
+        Distribution Log
+        <span class="filter-active-badge" id="filter-badge">Filtered</span>
+      </span>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <div class="field">
+        <label>From Date</label>
+        <input type="date" id="filter-from">
+      </div>
+      <div class="field">
+        <label>To Date</label>
+        <input type="date" id="filter-to">
+      </div>
+      <div class="field">
+        <label>Partner</label>
+        <select id="filter-partner">
+          <option value="">All Partners</option>
+          <option value="catherine-equal">Catherine (equal share)</option>
+          <option value="catherine-repayment">Catherine (repayment)</option>
+          <option value="alex">Alex</option>
+          <option value="nick">Nick</option>
+        </select>
+      </div>
+      <button class="btn-filter" onclick="applyFilters()">Apply</button>
+      <button class="btn-clear" onclick="clearFilters()">Clear</button>
+    </div>
+
+    <div class="filter-summary" id="filter-summary"></div>
+
+    <div id="log-wrap">
+      <div class="loading-overlay" id="loading-state">
+        <div class="loading-spinner"></div><br>Loading data...
+      </div>
+      <div class="empty-state" id="empty-state" style="display:none">No distributions logged yet.</div>
+      <table class="log-table" id="log-table" style="display:none">
+        <thead>
+          <tr>
+            <th onclick="toggleSort('date')">Date <span id="sort-date">↓</span></th>
+            <th onclick="toggleSort('partner')">Partner <span id="sort-partner"></span></th>
+            <th>Type</th>
+            <th class="right" onclick="toggleSort('amount')">Amount <span id="sort-amount"></span></th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick Split Modal -->
+<div class="modal-overlay" id="qs-modal">
+  <div class="modal" style="max-width:480px;">
+    <h3>Quick Split</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;line-height:1.6;">Enter the total amount being distributed. We'll calculate Catherine's 20% repayment off the top, then split the remainder equally at 33.3% each.</p>
+
+    <div class="modal-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="qs-date">
+      </div>
+      <div class="field">
+        <label>Total Amount to Distribute ($)</label>
+        <input type="number" id="qs-amount" placeholder="0.00" step="0.01" min="0" oninput="calcQuickSplit()">
+      </div>
+      <div class="field full">
+        <label>Notes (applied to all 3 entries)</label>
+        <textarea id="qs-notes" style="height:50px;" placeholder="e.g. March 2026 distribution..."></textarea>
+      </div>
+    </div>
+
+    <!-- Live Preview -->
+    <div id="qs-preview-wrap" style="display:none;">
+      <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;">Breakdown Preview</div>
+      <div class="qs-preview">
+        <div class="qs-preview-row">
+          <div>
+            <div class="qs-partner">Catherine</div>
+            <div class="qs-type">20% repayment off the top</div>
+          </div>
+          <div class="qs-amount" id="qs-catherine-rep">$0.00</div>
+        </div>
+        <div class="qs-preview-row">
+          <div>
+            <div class="qs-partner">Catherine</div>
+            <div class="qs-type">Equal share (33.3%)</div>
+          </div>
+          <div class="qs-amount" id="qs-catherine-eq" style="color:var(--plum-light);">$0.00</div>
+        </div>
+        <div class="qs-preview-row">
+          <div>
+            <div class="qs-partner">Alex</div>
+            <div class="qs-type">Equal share (33.3%)</div>
+          </div>
+          <div class="qs-amount" id="qs-alex" style="color:var(--green);">$0.00</div>
+        </div>
+        <div class="qs-preview-row">
+          <div>
+            <div class="qs-partner">Nick</div>
+            <div class="qs-type">Equal share (33.3%)</div>
+          </div>
+          <div class="qs-amount" id="qs-nick" style="color:var(--text-mid);">$0.00</div>
+        </div>
+        <div class="qs-total-row">
+          <span>Catherine receives total</span>
+          <span class="qs-total-amt" id="qs-catherine-total">$0.00</span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:10px;" id="qs-repayment-note"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeQS()">Cancel</button>
+      <button class="btn-save" id="qs-confirm-btn" onclick="confirmQuickSplit()" disabled style="opacity:0.5;cursor:not-allowed;">Log All 4 Entries</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>Edit Entry</h3>
+    <div class="modal-grid">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="edit-date">
+      </div>
+      <div class="field">
+        <label>Partner</label>
+        <select id="edit-partner">
+          <option value="catherine-equal">Catherine (equal share)</option>
+          <option value="catherine-repayment">Catherine (repayment)</option>
+          <option value="alex">Alex</option>
+          <option value="nick">Nick</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Amount ($)</label>
+        <input type="number" id="edit-amount" step="0.01" min="0">
+      </div>
+      <div class="field full">
+        <label>Notes</label>
+        <textarea id="edit-notes" style="height:60px;" placeholder="Add a note..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const REPAYMENT_TOTAL = 120000;
+  const WORKER_URL = 'https://dist-tracker-api.nick-0f0.workers.dev';
+
+  let distributions = [];
+  let activeFilters = { from: '', to: '', partner: '' };
+  let sortField = 'date';
+  let sortDir = 'desc';
+  let editingId = null;
+  let saveTimeout = null;
+
+  // ── SYNC STATUS ──
+  function setSyncStatus(state, msg) {
+    const dot = document.getElementById('sync-dot');
+    const txt = document.getElementById('sync-status');
+    dot.className = 'sync-dot' + (state !== 'live' ? ' ' + state : '');
+    txt.textContent = msg;
+  }
+
+  // ── STORAGE (Cloudflare Worker + KV) ──
+  async function loadFromStorage() {
+    setSyncStatus('loading', 'Loading...');
+    try {
+      const res  = await fetch(`${WORKER_URL}/data`);
+      const data = await res.json();
+      distributions = data.distributions || [];
+      setSyncStatus('live', 'Synced');
+    } catch(e) {
+      distributions = [];
+      setSyncStatus('error', 'Could not load — check connection');
+      console.error('Load error:', e);
+    }
+    hideLoading();
+    render();
+  }
+
+  async function saveToStorage() {
+    setSyncStatus('saving', 'Saving...');
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      try {
+        const res = await fetch(`${WORKER_URL}/data`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ distributions }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          setSyncStatus('live', 'Saved · ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+        } else {
+          setSyncStatus('error', 'Save failed');
+        }
+      } catch(e) {
+        setSyncStatus('error', 'Save failed — check connection');
+        console.error('Save error:', e);
+      }
+    }, 600);
+  }
+
+  function hideLoading() {
+    document.getElementById('loading-state').style.display = 'none';
+  }
+
+  // ── FORMATTERS ──
+  function fmt(n) {
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtShort(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000)    return '$' + (n / 1000).toFixed(1) + 'k';
+    return fmt(n);
+  }
+
+  // ── ADD ──
+  function addDistribution() {
+    const date    = document.getElementById('input-date').value;
+    const partner = document.getElementById('input-partner').value;
+    const amount  = parseFloat(document.getElementById('input-amount').value);
+    const notes   = document.getElementById('input-notes').value.trim();
+
+    if (!date || !partner || isNaN(amount) || amount <= 0) {
+      alert('Fill in date, partner, and a valid amount.');
+      return;
+    }
+
+    distributions.push({ id: Date.now(), date, partner, amount, notes });
+    saveToStorage();
+    render();
+    document.getElementById('input-amount').value = '';
+    document.getElementById('input-notes').value  = '';
+  }
+
+  // ── DELETE ──
+  function deleteRow(id) {
+    if (!confirm('Remove this entry?')) return;
+    distributions = distributions.filter(d => d.id !== id);
+    saveToStorage();
+    render();
+  }
+
+  // ── EDIT MODAL ──
+  function openEdit(id) {
+    const d = distributions.find(x => x.id === id);
+    if (!d) return;
+    editingId = id;
+    document.getElementById('edit-date').value    = d.date;
+    document.getElementById('edit-partner').value = d.partner;
+    document.getElementById('edit-amount').value  = d.amount;
+    document.getElementById('edit-notes').value   = d.notes || '';
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    if (!editingId) return;
+    const date    = document.getElementById('edit-date').value;
+    const partner = document.getElementById('edit-partner').value;
+    const amount  = parseFloat(document.getElementById('edit-amount').value);
+    const notes   = document.getElementById('edit-notes').value.trim();
+
+    if (!date || !partner || isNaN(amount) || amount <= 0) {
+      alert('Fill in all required fields.');
+      return;
+    }
+
+    const idx = distributions.findIndex(d => d.id === editingId);
+    if (idx > -1) {
+      distributions[idx] = { ...distributions[idx], date, partner, amount, notes };
+    }
+
+    saveToStorage();
+    render();
+    closeModal();
+  }
+
+  // Close modal on overlay click
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Escape key closes modal
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── FILTERS ──
+  function applyFilters() {
+    activeFilters.from    = document.getElementById('filter-from').value;
+    activeFilters.to      = document.getElementById('filter-to').value;
+    activeFilters.partner = document.getElementById('filter-partner').value;
+    render();
+  }
+
+  function clearFilters() {
+    activeFilters = { from: '', to: '', partner: '' };
+    document.getElementById('filter-from').value    = '';
+    document.getElementById('filter-to').value      = '';
+    document.getElementById('filter-partner').value = '';
+    render();
+  }
+
+  function isFiltered() {
+    return activeFilters.from || activeFilters.to || activeFilters.partner;
+  }
+
+  function getFiltered() {
+    return distributions.filter(d => {
+      if (activeFilters.from    && d.date < activeFilters.from)          return false;
+      if (activeFilters.to      && d.date > activeFilters.to)            return false;
+      if (activeFilters.partner && d.partner !== activeFilters.partner)  return false;
+      return true;
+    });
+  }
+
+  // ── SORT ──
+  function toggleSort(field) {
+    if (sortField === field) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+    else { sortField = field; sortDir = 'desc'; }
+    render();
+  }
+
+  // ── RENDER ──
+  function render() {
+    // All-time totals, never filtered
+    let catEq = 0, catRep = 0, alex = 0, nick = 0;
+    distributions.forEach(d => {
+      if      (d.partner === 'catherine-equal')     catEq  += d.amount;
+      else if (d.partner === 'catherine-repayment') catRep += d.amount;
+      else if (d.partner === 'alex')                alex   += d.amount;
+      else if (d.partner === 'nick')                nick   += d.amount;
+    });
+
+    // Countdown
+    const remaining = Math.max(0, REPAYMENT_TOTAL - catRep);
+    const pct = Math.min(100, (catRep / REPAYMENT_TOTAL) * 100);
+    document.getElementById('remaining-amount').textContent = fmtShort(remaining);
+    document.getElementById('paid-amount').textContent      = fmtShort(catRep);
+    document.getElementById('progress-fill').style.width   = pct.toFixed(2) + '%';
+    document.getElementById('progress-pct').textContent    = pct.toFixed(1) + '% repaid';
+
+    // KPI cards
+    document.getElementById('total-catherine').textContent = fmt(catEq + catRep);
+    document.getElementById('sub-catherine').textContent   = 'incl. ' + fmt(catRep) + ' repayment';
+    document.getElementById('total-alex').textContent      = fmt(alex);
+    document.getElementById('total-nick').textContent      = fmt(nick);
+
+    // Filter badge
+    document.getElementById('filter-badge').style.display = isFiltered() ? 'inline-block' : 'none';
+
+    // Filtered + sorted
+    let filtered = getFiltered();
+    filtered.sort((a, b) => {
+      let va = a[sortField], vb = b[sortField];
+      if (sortField === 'partner') { va = a.partner; vb = b.partner; }
+      return sortDir === 'asc'
+        ? (va < vb ? -1 : va > vb ? 1 : 0)
+        : (va > vb ? -1 : va < vb ? 1 : 0);
+    });
+
+    // Sort indicators
+    ['date','partner','amount'].forEach(f => {
+      const el = document.getElementById('sort-' + f);
+      if (el) el.textContent = sortField === f ? (sortDir === 'desc' ? '↓' : '↑') : '';
+    });
+
+    // Filter summary
+    const summaryEl = document.getElementById('filter-summary');
+    if (isFiltered()) {
+      const filteredTotal = filtered.reduce((s, d) => s + d.amount, 0);
+      const parts = [];
+      if (activeFilters.from || activeFilters.to) {
+        parts.push((activeFilters.from || 'beginning') + ' to ' + (activeFilters.to || 'today'));
+      }
+      if (activeFilters.partner) {
+        const labels = {
+          'catherine-equal':     'Catherine (equal share)',
+          'catherine-repayment': 'Catherine (repayment)',
+          'alex': 'Alex', 'nick': 'Nick'
+        };
+        parts.push(labels[activeFilters.partner]);
+      }
+      summaryEl.style.display = 'block';
+      summaryEl.innerHTML = `Showing <span>${filtered.length} entries</span> &mdash; ${parts.join(', ')} &mdash; filtered total: <span>${fmt(filteredTotal)}</span>`;
+    } else {
+      summaryEl.style.display = 'none';
+    }
+
+    // Table
+    const tbody   = document.getElementById('log-body');
+    const empty   = document.getElementById('empty-state');
+    const table   = document.getElementById('log-table');
+    const loading = document.getElementById('loading-state');
+    tbody.innerHTML = '';
+
+    loading.style.display = 'none';
+
+    if (distributions.length === 0) {
+      empty.style.display = 'block';
+      empty.textContent   = 'No distributions logged yet.';
+      table.style.display = 'none';
+      return;
+    }
+
+    if (filtered.length === 0) {
+      empty.style.display = 'block';
+      empty.textContent   = 'No entries match the current filters.';
+      table.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    table.style.display = 'table';
+
+    let runningTotal = 0;
+
+    filtered.forEach(d => {
+      runningTotal += d.amount;
+
+      const pLabel = {
+        'catherine-equal':     'Catherine',
+        'catherine-repayment': 'Catherine',
+        'alex': 'Alex',
+        'nick': 'Nick'
+      }[d.partner];
+
+      const typeTag = {
+        'catherine-equal':     '<span class="badge badge-plum">Equal Share</span>',
+        'catherine-repayment': '<span class="badge badge-amber">Repayment</span>',
+        'alex':                '<span class="badge badge-green">Equal Share</span>',
+        'nick':                '<span class="badge" style="background:var(--surface2);color:var(--text-muted);">Equal Share</span>'
+      }[d.partner];
+
+      const pColor = {
+        'catherine-equal':     'color:var(--plum);font-weight:500;',
+        'catherine-repayment': 'color:var(--plum);font-weight:500;',
+        'alex':                'color:var(--green);font-weight:500;',
+        'nick':                'color:var(--text);font-weight:500;'
+      }[d.partner];
+
+      const noteHtml = d.notes
+        ? `<span class="note-text" title="${d.notes.replace(/"/g,'&quot;')}">${d.notes}</span>`
+        : '<span style="color:var(--border-bright);">—</span>';
+
+      const actionHtml = accessLevel === 'admin'
+        ? `<button class="action-btn edit-btn" onclick="openEdit(${d.id})" title="Edit">✎</button>
+           <button class="action-btn delete-btn" onclick="deleteRow(${d.id})" title="Delete">✕</button>`
+        : '';
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td style="color:var(--text-muted); white-space:nowrap;">${d.date}</td>
+        <td style="${pColor}">${pLabel}</td>
+        <td>${typeTag}</td>
+        <td class="right" style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text);">${fmt(d.amount)}</td>
+        <td>${noteHtml}</td>
+        <td class="right" style="white-space:nowrap;">${actionHtml}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    // Totals row
+    const totalsRow = document.createElement('tr');
+    totalsRow.className = 'totals-row';
+    const label = isFiltered() ? 'Filtered total' : 'All entries total';
+    totalsRow.innerHTML = `
+      <td colspan="3" style="text-align:left;">${label} &mdash; ${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}</td>
+      <td class="amount-total">${fmt(runningTotal)}</td>
+      <td colspan="2"></td>
+    `;
+    tbody.appendChild(totalsRow);
+  }
+
+  // ── QUICK SPLIT ──
+  function openQuickSplit() {
+    document.getElementById('qs-date').valueAsDate = new Date();
+    document.getElementById('qs-amount').value = '';
+    document.getElementById('qs-notes').value  = '';
+    document.getElementById('qs-preview-wrap').style.display = 'none';
+    const btn = document.getElementById('qs-confirm-btn');
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.style.cursor  = 'not-allowed';
+    document.getElementById('qs-modal').classList.add('open');
+    setTimeout(() => document.getElementById('qs-amount').focus(), 100);
+  }
+
+  function closeQS() {
+    document.getElementById('qs-modal').classList.remove('open');
+  }
+
+  function calcQuickSplit() {
+    const total = parseFloat(document.getElementById('qs-amount').value);
+    const preview = document.getElementById('qs-preview-wrap');
+    const btn = document.getElementById('qs-confirm-btn');
+
+    if (!total || total <= 0) {
+      preview.style.display = 'none';
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      btn.style.cursor  = 'not-allowed';
+      return;
+    }
+
+    // Catherine 20% off the top as repayment
+    const catherineRep = Math.round(total * 0.20 * 100) / 100;
+    const remainder    = Math.round((total - catherineRep) * 100) / 100;
+
+    // Equal thirds of remainder — give any rounding penny to Nick
+    const share        = Math.floor((remainder / 3) * 100) / 100;
+    const nickShare    = Math.round((remainder - share - share) * 100) / 100;
+    const catherineEq  = share;
+    const alexShare    = share;
+    const catherineTotal = Math.round((catherineRep + catherineEq) * 100) / 100;
+
+    document.getElementById('qs-catherine-rep').textContent   = fmt(catherineRep);
+    document.getElementById('qs-catherine-eq').textContent    = fmt(catherineEq);
+    document.getElementById('qs-alex').textContent            = fmt(alexShare);
+    document.getElementById('qs-nick').textContent            = fmt(nickShare);
+    document.getElementById('qs-catherine-total').textContent = fmt(catherineTotal);
+
+    // Repayment note — show how much is left after this distribution
+    let catRep = 0;
+    distributions.forEach(d => { if (d.partner === 'catherine-repayment') catRep += d.amount; });
+    const newRemaining = Math.max(0, REPAYMENT_TOTAL - catRep - catherineRep);
+    const repNote = document.getElementById('qs-repayment-note');
+    if (newRemaining <= 0) {
+      repNote.innerHTML = '✓ This payment will <strong style="color:var(--green);">complete</strong> Catherine\'s repayment.';
+    } else {
+      repNote.innerHTML = 'After this, <strong style="color:var(--plum);">' + fmt(newRemaining) + '</strong> will remain on Catherine\'s repayment.';
+    }
+
+    preview.style.display = 'block';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor  = 'pointer';
+    btn.textContent   = 'Log All 4 Entries';
+  }
+
+  function confirmQuickSplit() {
+    const date  = document.getElementById('qs-date').value;
+    const total = parseFloat(document.getElementById('qs-amount').value);
+    const notes = document.getElementById('qs-notes').value.trim();
+
+    if (!date || !total || total <= 0) return;
+
+    const catherineRep = Math.round(total * 0.20 * 100) / 100;
+    const remainder    = Math.round((total - catherineRep) * 100) / 100;
+    const share        = Math.floor((remainder / 3) * 100) / 100;
+    const nickShare    = Math.round((remainder - share - share) * 100) / 100;
+
+    const now = Date.now();
+    distributions.push({ id: now + 1, date, partner: 'catherine-repayment', amount: catherineRep, notes });
+    distributions.push({ id: now + 2, date, partner: 'catherine-equal',     amount: share,        notes });
+    distributions.push({ id: now + 3, date, partner: 'alex',                amount: share,        notes });
+    distributions.push({ id: now + 4, date, partner: 'nick',                amount: nickShare,    notes });
+
+    saveToStorage();
+    render();
+    closeQS();
+  }
+
+  document.getElementById('qs-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeQS();
+  });
+
+  // ── AUTH ──
+  // Passwords — change these to whatever you want
+  const VIEW_PASSWORD  = 'Pact2026!!';    // share with Catherine and Alex
+  const ADMIN_PASSWORD = 'Capital$739!'; // keep this private — only you
+
+  let accessLevel  = null; // 'view' | 'admin'
+  let loginMode    = 'view'; // which mode the login screen is showing
+
+  function toggleLoginMode() {
+    loginMode = loginMode === 'view' ? 'admin' : 'view';
+    document.getElementById('login-badge-admin').style.display = loginMode === 'admin' ? 'inline-block' : 'none';
+    document.getElementById('login-switch-btn').textContent    =
+      loginMode === 'view' ? 'Admin? Switch to admin login' : 'Switch to view login';
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-password').classList.remove('error');
+  }
+
+  function attemptLogin() {
+    const pw    = document.getElementById('login-password').value;
+    const input = document.getElementById('login-password');
+    const err   = document.getElementById('login-error');
+
+    if (loginMode === 'view' && pw === VIEW_PASSWORD) {
+      accessLevel = 'view';
+      grantAccess();
+    } else if (loginMode === 'admin' && pw === ADMIN_PASSWORD) {
+      accessLevel = 'admin';
+      grantAccess();
+    } else {
+      input.classList.add('error');
+      err.textContent = 'Incorrect password. Try again.';
+      input.value = '';
+      setTimeout(() => {
+        input.classList.remove('error');
+        err.textContent = '';
+      }, 2000);
+    }
+  }
+
+  function grantAccess() {
+    // Hide login gate
+    document.getElementById('login-gate').classList.remove('visible');
+
+    // Show correct header badge
+    if (accessLevel === 'admin') {
+      document.getElementById('header-admin-badge').style.display = 'inline-block';
+    } else {
+      document.getElementById('header-view-badge').style.display = 'inline-block';
+    }
+
+    // Hide all edit controls if view-only
+    if (accessLevel === 'view') {
+      // Hide add form, quick split, log/edit/delete buttons
+      document.querySelector('.add-form').style.display          = 'none';
+      document.querySelector('.btn-quicksplit').style.display    = 'none';
+      document.querySelector('.section-label').style.display     = 'none'; // "Log a Distribution"
+      // Edit/delete buttons are rendered dynamically — handled in render()
+    }
+
+    // Load data
+    loadFromStorage();
+  }
+
+  function logout() {
+    accessLevel = null;
+    loginMode   = 'view';
+    document.getElementById('login-badge-admin').style.display  = 'none';
+    document.getElementById('header-admin-badge').style.display = 'none';
+    document.getElementById('header-view-badge').style.display  = 'none';
+    document.getElementById('login-switch-btn').textContent     = 'Admin? Switch to admin login';
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-gate').classList.add('visible');
+    // Reset visibility in case they were admin
+    document.querySelector('.add-form').style.display       = '';
+    document.querySelector('.btn-quicksplit').style.display = '';
+    document.querySelector('.section-label').style.display  = '';
+  }
+
+  // Set today as default date
+  document.getElementById('input-date').valueAsDate = new Date();
+
+  // ── INIT — wait for login, don't auto-load ──
+  // loadFromStorage() is called by grantAccess() after password check
+</script>
+</body>
+</html>
